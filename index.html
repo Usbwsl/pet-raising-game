@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宠物养成小游戏</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 480px;
+}
+
+/* Pet selection screen */
+.select-screen {
+  text-align: center;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 40px 24px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.select-screen h1 {
+  color: #fff;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.select-screen .subtitle {
+  color: rgba(255,255,255,0.5);
+  margin-bottom: 32px;
+  font-size: 14px;
+}
+
+.pet-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.pet-card {
+  background: rgba(255,255,255,0.06);
+  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 24px 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.pet-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12);
+}
+
+.pet-card.selected {
+  border-color: #f9a826;
+  background: rgba(249,168,38,0.15);
+  box-shadow: 0 0 24px rgba(249,168,38,0.2);
+}
+
+.pet-card .pet-emoji {
+  font-size: 64px;
+  display: block;
+  margin-bottom: 12px;
+  animation: float 2s ease-in-out infinite;
+}
+
+.pet-card:nth-child(2) .pet-emoji { animation-delay: 0.3s; }
+.pet-card:nth-child(3) .pet-emoji { animation-delay: 0.6s; }
+.pet-card:nth-child(4) .pet-emoji { animation-delay: 0.9s; }
+.pet-card:nth-child(5) .pet-emoji { animation-delay: 1.2s; }
+.pet-card:nth-child(6) .pet-emoji { animation-delay: 1.5s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.pet-card .pet-name {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pet-card .pet-desc {
+  color: rgba(255,255,255,0.4);
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.pet-name-input {
+  margin-top: 24px;
+}
+
+.pet-name-input label {
+  display: block;
+  color: rgba(255,255,255,0.7);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.pet-name-input input {
+  width: 100%;
+  max-width: 280px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  font-size: 16px;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.pet-name-input input:focus {
+  border-color: #f9a826;
+}
+
+.start-btn {
+  margin-top: 24px;
+  padding: 14px 48px;
+  font-size: 18px;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f9a826, #f5720a);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.start-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 4px 20px rgba(249,168,38,0.4);
+}
+
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Game screen */
+.game-screen {
+  display: none;
+  text-align: center;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.back-btn {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: #fff;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.back-btn:hover { background: rgba(255,255,255,0.2); }
+
+.day-counter {
+  color: rgba(255,255,255,0.7);
+  font-size: 14px;
+  background: rgba(255,255,255,0.08);
+  padding: 8px 16px;
+  border-radius: 20px;
+}
+
+.pet-display {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  border-radius: 24px;
+  padding: 32px 24px;
+  border: 1px solid rgba(255,255,255,0.1);
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.pet-display .big-emoji {
+  font-size: 100px;
+  transition: transform 0.3s ease;
+}
+
+.pet-display .big-emoji.happy { animation: bounce 0.5s ease; }
+.pet-display .big-emoji.sad { animation: shake 0.5s ease; }
+.pet-display .big-emoji.eat { animation: chomp 0.4s ease; }
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-20px); }
+  50% { transform: translateY(0); }
+  70% { transform: translateY(-10px); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px) rotate(-5deg); }
+  75% { transform: translateX(6px) rotate(5deg); }
+}
+
+@keyframes chomp {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.pet-display .pet-title {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 12px;
+}
+
+.pet-display .mood-text {
+  color: rgba(255,255,255,0.5);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-item {
+  background: rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.stat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.stat-icon {
+  font-size: 20px;
+}
+
+.stat-label {
+  color: rgba(255,255,255,0.6);
+  font-size: 13px;
+}
+
+.stat-value {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.stat-bar {
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease, background 0.3s ease;
+}
+
+.stat-bar-fill.good { background: #4ade80; }
+.stat-bar-fill.warning { background: #f9a826; }
+.stat-bar-fill.danger { background: #ef4444; }
+
+.stat-bar-fill.hunger-bar { background: #f97316; }
+.stat-bar-fill.thirst-bar { background: #38bdf8; }
+.stat-bar-fill.happy-bar { background: #f472b6; }
+.stat-bar-fill.energy-bar { background: #a78bfa; }
+
+/* Action buttons */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 8px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  font-size: 12px;
+}
+
+.action-btn:hover {
+  background: rgba(255,255,255,0.14);
+  transform: translateY(-2px);
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+.action-btn .action-icon {
+  font-size: 28px;
+}
+
+/* Feed popup */
+.feed-popup {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+}
+
+.feed-popup.show { display: flex; }
+
+.feed-popup-inner {
+  background: #1a1a2e;
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid rgba(255,255,255,0.15);
+  max-width: 320px;
+  width: 90%;
+  text-align: center;
+}
+
+.feed-popup-inner h3 {
+  color: #fff;
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+
+.food-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.food-option {
+  padding: 16px 8px;
+  border-radius: 14px;
+  border: 2px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.food-option:hover {
+  border-color: #f9a826;
+  background: rgba(249,168,38,0.1);
+}
+
+.food-option .food-icon { font-size: 32px; display: block; margin-bottom: 6px; }
+.food-option .food-name { font-size: 13px; }
+.food-option .food-effect { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+.popup-close {
+  margin-top: 16px;
+  padding: 10px 32px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Message toast */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.85);
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-size: 14px;
+  z-index: 200;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+/* Death overlay */
+.death-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 150;
+  justify-content: center;
+  align-items: center;
+}
+
+.death-overlay.show { display: flex; }
+
+.death-content {
+  text-align: center;
+  padding: 40px;
+}
+
+.death-content .death-emoji { font-size: 80px; margin-bottom: 16px; }
+.death-content h3 { color: #ef4444; font-size: 24px; margin-bottom: 8px; }
+.death-content p { color: rgba(255,255,255,0.6); margin-bottom: 24px; }
+.death-content button {
+  padding: 12px 32px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f9a826, #f5720a);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Selection Screen -->
+  <div class="select-screen" id="selectScreen">
+    <h1>选择你的宠物</h1>
+    <p class="subtitle">选一只小可爱开始养成吧~</p>
+    <div class="pet-options" id="petOptions">
+      <div class="pet-card" data-pet="dog">
+        <span class="pet-emoji">🐕</span>
+        <div class="pet-name">小狗</div>
+        <div class="pet-desc">忠诚活泼</div>
+      </div>
+      <div class="pet-card" data-pet="cat">
+        <span class="pet-emoji">🐈</span>
+        <div class="pet-name">小猫</div>
+        <div class="pet-desc">优雅独立</div>
+      </div>
+      <div class="pet-card" data-pet="capybara">
+        <span class="pet-emoji">🦫</span>
+        <div class="pet-name">水豚</div>
+        <div class="pet-desc">佛系温和</div>
+      </div>
+      <div class="pet-card" data-pet="rabbit">
+        <span class="pet-emoji">🐇</span>
+        <div class="pet-name">小兔</div>
+        <div class="pet-desc">软萌可爱</div>
+      </div>
+      <div class="pet-card" data-pet="hamster">
+        <span class="pet-emoji">🐹</span>
+        <div class="pet-name">仓鼠</div>
+        <div class="pet-desc">呆萌贪吃</div>
+      </div>
+      <div class="pet-card" data-pet="penguin">
+        <span class="pet-emoji">🐧</span>
+        <div class="pet-name">企鹅</div>
+        <div class="pet-desc">憨态可掬</div>
+      </div>
+    </div>
+    <div class="pet-name-input">
+      <label>给你的宠物取个名字</label>
+      <input type="text" id="petNameInput" placeholder="输入名字..." maxlength="10">
+    </div>
+    <button class="start-btn" id="startBtn" disabled>开始养成 ✨</button>
+  </div>
+
+  <!-- Game Screen -->
+  <div class="game-screen" id="gameScreen">
+    <div class="top-bar">
+      <button class="back-btn" id="backBtn" title="换一只宠物">←</button>
+      <div class="day-counter">第 <span id="dayCount">1</span> 天</div>
+    </div>
+
+    <div class="pet-display" id="petDisplay">
+      <span class="big-emoji" id="bigEmoji">🐕</span>
+      <div class="pet-title" id="petTitle">小狗 · 旺财</div>
+      <div class="mood-text" id="moodText">开开心心~</div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-header">
+          <span class="stat-icon">🍖</span>
+          <span class="stat-label">饱腹值</span>
+          <span class="stat-value" id="hungerValue">100/100</span>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill hunger-bar" id="hungerBar" style="width:100%"></div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-header">
+          <span class="stat-icon">💧</span>
+          <span class="stat-label">饮水值</span>
+          <span class="stat-value" id="thirstValue">100/100</span>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill thirst-bar" id="thirstBar" style="width:100%"></div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-header">
+          <span class="stat-icon">💝</span>
+          <span class="stat-label">开心值</span>
+          <span class="stat-value" id="happyValue">100/100</span>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill happy-bar" id="happyBar" style="width:100%"></div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-header">
+          <span class="stat-icon">⚡</span>
+          <span class="stat-label">精力值</span>
+          <span class="stat-value" id="energyValue">100/100</span>
+        </div>
+        <div class="stat-bar"><div class="stat-bar-fill energy-bar" id="energyBar" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn" id="feedBtn">
+        <span class="action-icon">🍽️</span> 喂食
+      </button>
+      <button class="action-btn" id="drinkBtn">
+        <span class="action-icon">🥤</span> 喝水
+      </button>
+      <button class="action-btn" id="playBtn">
+        <span class="action-icon">🎾</span> 玩耍
+      </button>
+      <button class="action-btn" id="sleepBtn">
+        <span class="action-icon">😴</span> 睡觉
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Feed popup -->
+<div class="feed-popup" id="feedPopup">
+  <div class="feed-popup-inner">
+    <h3>选择食物</h3>
+    <div class="food-options">
+      <div class="food-option" data-food="basic">
+        <span class="food-icon">🍞</span>
+        <span class="food-name">简单食物</span>
+        <span class="food-effect">+20 饱腹</span>
+      </div>
+      <div class="food-option" data-food="good">
+        <span class="food-icon">🍖</span>
+        <span class="food-name">美味大餐</span>
+        <span class="food-effect">+35 饱腹 +5 开心</span>
+      </div>
+      <div class="food-option" data-food="treat">
+        <span class="food-icon">🍰</span>
+        <span class="food-name">甜点零食</span>
+        <span class="food-effect">+15 饱腹 +15 开心</span>
+      </div>
+      <div class="food-option" data-food="premium">
+        <span class="food-icon">🍣</span>
+        <span class="food-name">高级料理</span>
+        <span class="food-effect">+25 饱腹 +10 精力</span>
+      </div>
+    </div>
+    <button class="popup-close" id="feedClose">取消</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Death overlay -->
+<div class="death-overlay" id="deathOverlay">
+  <div class="death-content">
+    <div class="death-emoji">😢</div>
+    <h3 id="deathTitle">你的宠物离开了...</h3>
+    <p id="deathReason">太久没有照顾它了</p>
+    <button onclick="location.reload()">重新开始 🔄</button>
+  </div>
+</div>
+
+<script>
+// Pet definitions
+const PETS = {
+  dog:     { emoji: '🐕', name: '小狗', desc: '忠诚活泼', foodIcon: '🍖' },
+  cat:     { emoji: '🐈', name: '小猫', desc: '优雅独立', foodIcon: '🐟' },
+  capybara:{ emoji: '🦫', name: '水豚', desc: '佛系温和', foodIcon: '🥬' },
+  rabbit:  { emoji: '🐇', name: '小兔', desc: '软萌可爱', foodIcon: '🥕' },
+  hamster: { emoji: '🐹', name: '仓鼠', desc: '呆萌贪吃', foodIcon: '🌻' },
+  penguin: { emoji: '🐧', name: '企鹅', desc: '憨态可掬', foodIcon: '🐟' },
+};
+
+const MOODS = {
+  happy:   { text: '开开心心~', min: 70 },
+  content: { text: '还不错哦', min: 50 },
+  okay:    { text: '有点无聊...', min: 30 },
+  sad:     { text: '不太舒服...', min: 15 },
+  critical:{ text: '呜呜...难受', min: 0 },
+};
+
+let state = {
+  petType: '',
+  petName: '',
+  hunger: 100,
+  thirst: 100,
+  happy: 100,
+  energy: 100,
+  day: 1,
+  alive: true,
+};
+
+let dayTimer = null;
+let decayTimer = null;
+
+// DOM
+const $ = id => document.getElementById(id);
+
+// Selection screen
+const petCards = document.querySelectorAll('.pet-card');
+petCards.forEach(card => {
+  card.addEventListener('click', () => {
+    petCards.forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.petType = card.dataset.pet;
+    checkStartReady();
+  });
+});
+
+$('petNameInput').addEventListener('input', () => {
+  state.petName = $('petNameInput').value.trim();
+  checkStartReady();
+});
+
+function checkStartReady() {
+  $('startBtn').disabled = !(state.petType && state.petName);
+}
+
+$('startBtn').addEventListener('click', startGame);
+
+function startGame() {
+  $('selectScreen').style.display = 'none';
+  $('gameScreen').style.display = 'block';
+
+  const pet = PETS[state.petType];
+  $('bigEmoji').textContent = pet.emoji;
+  $('petTitle').textContent = `${pet.name} · ${state.petName}`;
+  $('moodText').textContent = '开开心心~';
+  updateStats();
+  startDecay();
+  startDayCycle();
+}
+
+// Back button
+$('backBtn').addEventListener('click', () => {
+  stopTimers();
+  $('gameScreen').style.display = 'none';
+  $('selectScreen').style.display = 'block';
+  petCards.forEach(c => c.classList.remove('selected'));
+  $('petNameInput').value = '';
+  state.petType = '';
+  state.petName = '';
+  $('startBtn').disabled = true;
+});
+
+// Stats decay
+function startDecay() {
+  stopTimers();
+  decayTimer = setInterval(() => {
+    if (!state.alive) return;
+    state.hunger  = Math.max(0, state.hunger - 2);
+    state.thirst  = Math.max(0, state.thirst - 3);
+    state.happy   = Math.max(0, state.happy - 1);
+    state.energy  = Math.max(0, state.energy - 1.5);
+    updateStats();
+    checkDeath();
+  }, 3000);
+}
+
+function startDayCycle() {
+  dayTimer = setInterval(() => {
+    if (!state.alive) return;
+    state.day++;
+    $('dayCount').textContent = state.day;
+    showToast(`🌅 第 ${state.day} 天开始了！`);
+  }, 60000);
+}
+
+function stopTimers() {
+  clearInterval(decayTimer);
+  clearInterval(dayTimer);
+}
+
+function updateStats() {
+  const h = Math.round(state.hunger);
+  const t = Math.round(state.thirst);
+  const p = Math.round(state.happy);
+  const e = Math.round(state.energy);
+
+  $('hungerValue').textContent = `${h}/100`;
+  $('thirstValue').textContent = `${t}/100`;
+  $('happyValue').textContent = `${p}/100`;
+  $('energyValue').textContent = `${e}/100`;
+
+  $('hungerBar').style.width = h + '%';
+  $('thirstBar').style.width = t + '%';
+  $('happyBar').style.width = p + '%';
+  $('energyBar').style.width = e + '%';
+
+  updateStatBarClass($('hungerBar'), h);
+  updateStatBarClass($('thirstBar'), t);
+  updateStatBarClass($('happyBar'), p);
+  updateStatBarClass($('energyBar'), e);
+
+  // Mood
+  const avg = (h + t + p + e) / 4;
+  let mood = MOODS.happy;
+  for (const m of Object.values(MOODS)) {
+    if (avg >= m.min) { mood = m; break; }
+  }
+  $('moodText').textContent = mood.text;
+}
+
+function updateStatBarClass(bar, val) {
+  bar.classList.remove('good', 'warning', 'danger');
+  if (val > 50) bar.classList.add('good');
+  else if (val > 20) bar.classList.add('warning');
+  else bar.classList.add('danger');
+}
+
+// Actions
+$('feedBtn').addEventListener('click', () => {
+  if (!state.alive) return;
+  $('feedPopup').classList.add('show');
+});
+
+$('feedClose').addEventListener('click', () => {
+  $('feedPopup').classList.remove('show');
+});
+
+document.querySelectorAll('.food-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const food = opt.dataset.food;
+    const effects = {
+      basic:   { hunger: 20, happy: 0, energy: 0, txt: '吃了简单食物' },
+      good:    { hunger: 35, happy: 5, energy: 0, txt: '享用了美味大餐' },
+      treat:   { hunger: 15, happy: 15, energy: 0, txt: '吃了甜甜的零食' },
+      premium: { hunger: 25, happy: 0, energy: 10, txt: '品尝了高级料理' },
+    };
+    const eff = effects[food];
+    state.hunger = Math.min(100, state.hunger + eff.hunger);
+    state.happy  = Math.min(100, state.happy + eff.happy);
+    state.energy = Math.min(100, state.energy + eff.energy);
+    updateStats();
+    $('feedPopup').classList.remove('show');
+    animatePet('eat');
+    showToast(`🍽️ ${state.petName}${eff.txt}！`);
+  });
+});
+
+$('drinkBtn').addEventListener('click', () => {
+  if (!state.alive) return;
+  state.thirst = Math.min(100, state.thirst + 35);
+  state.energy = Math.min(100, state.energy + 5);
+  updateStats();
+  animatePet('happy');
+  showToast(`💧 ${state.petName}喝了一大口水！`);
+});
+
+$('playBtn').addEventListener('click', () => {
+  if (!state.alive) return;
+  if (state.energy < 10) {
+    showToast('😴 宠物太累了，玩不动了...');
+    return;
+  }
+  state.happy  = Math.min(100, state.happy + 25);
+  state.energy = Math.max(0, state.energy - 10);
+  state.hunger = Math.max(0, state.hunger - 5);
+  state.thirst = Math.max(0, state.thirst - 8);
+  updateStats();
+  animatePet('happy');
+  const games = ['玩飞盘玩得好开心！', '和你一起玩耍真快乐！', '蹦蹦跳跳停不下来！'];
+  showToast(`🎾 ${state.petName}${games[Math.floor(Math.random()*games.length)]}`);
+});
+
+$('sleepBtn').addEventListener('click', () => {
+  if (!state.alive) return;
+  state.energy = Math.min(100, state.energy + 40);
+  state.happy  = Math.min(100, state.happy + 5);
+  updateStats();
+  animatePet('happy');
+  showToast(`😴 ${state.petName}美美地睡了一觉~`);
+});
+
+// Pet animation
+function animatePet(type) {
+  const el = $('bigEmoji');
+  el.classList.remove('happy', 'sad', 'eat');
+  void el.offsetWidth;
+  el.classList.add(type);
+  setTimeout(() => el.classList.remove(type), 500);
+}
+
+// Death check
+function checkDeath() {
+  if (!state.alive) return;
+  const h = Math.round(state.hunger);
+  const t = Math.round(state.thirst);
+
+  if (h <= 0 && t <= 0) {
+    killPet('你的宠物又饿又渴...它离开了');
+  } else if (h <= 0) {
+    killPet('你的宠物饿坏了...它离开了');
+  } else if (t <= 0) {
+    killPet('你的宠物渴坏了...它离开了');
+  }
+
+  // Warning messages
+  if ((h <= 15 && h > 0) || (t <= 15 && t > 0)) {
+    showToast('⚠️ 你的宠物状态很糟糕，快照顾它！');
+  }
+}
+
+function killPet(reason) {
+  state.alive = false;
+  stopTimers();
+  $('deathReason').textContent = reason;
+  $('deathOverlay').classList.add('show');
+}
+
+// Toast
+let toastTimer;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Close feed popup on outside click
+$('feedPopup').addEventListener('click', (e) => {
+  if (e.target === $('feedPopup')) {
+    $('feedPopup').classList.remove('show');
+  }
+});
+</script>
+</body>
+</html>
